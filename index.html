@@ -278,7 +278,7 @@
   }
 
   async function segnaPreso(r, bottone) {
-    if (!confirm(`Confermi di aver preso "${r.nome}"?`)) return;
+    if (!confirm(`Confermi che prenderai "${r.nome}"?`)) return;
     bottone.disabled = true; bottone.textContent = "Salvo…";
     try {
       if (INDIRIZZO_SCRIPT) {
