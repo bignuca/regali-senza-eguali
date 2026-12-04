@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regali senza eguali</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sfondo: #f6f1e9;
+    --carta: #fffdf9;
+    --inchiostro: #2b2420;
+    --tenue: #7a6f66;
+    --rosso: #a8322d;
+    --verde: #2f5d4a;
+    --bordo: #e6ddd0;
+    --raggio: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--sfondo);
+    color: var(--inchiostro);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .contenitore { max-width: 560px; margin: 0 auto; padding: 28px 18px 60px; }
+
+  header { text-align: center; margin-bottom: 22px; }
+  header .stella { font-size: 22px; color: var(--rosso); }
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 700;
+    font-size: 32px;
+    letter-spacing: -0.01em;
+    margin: 4px 0 6px;
+  }
+  header p { color: var(--tenue); font-size: 15px; }
+
+  .schede {
+    display: flex;
+    gap: 6px;
+    background: var(--bordo);
+    padding: 5px;
+    border-radius: 999px;
+    position: sticky;
+    top: 10px;
+    z-index: 5;
+    margin-bottom: 20px;
+  }
+  .schede button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    padding: 11px 10px;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--tenue);
+    cursor: pointer;
+    transition: background .2s, color .2s;
+  }
+  .schede button[aria-selected="true"] {
+    background: var(--carta);
+    color: var(--inchiostro);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+
+  .lista { display: flex; flex-direction: column; gap: 14px; }
+
+  .regalo {
+    background: var(--carta);
+    border: 1px solid var(--bordo);
+    border-radius: var(--raggio);
+    overflow: hidden;
+    transition: opacity .3s;
+  }
+  .regalo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: #eee6da;
+  }
+  .corpo { padding: 16px 16px 18px; }
+  .testa { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .regalo h2 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 1.25;
+  }
+  .prezzo { font-weight: 600; white-space: nowrap; color: var(--verde); }
+  .descrizione { margin-top: 8px; color: var(--tenue); font-size: 15px; }
+
+  .azioni { display: flex; gap: 10px; margin-top: 16px; }
+  .azioni a, .azioni button {
+    flex: 1;
+    text-align: center;
+    padding: 12px 10px;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .azioni a { border: 1px solid var(--bordo); color: var(--inchiostro); background: transparent; }
+  .azioni button { border: 0; background: var(--rosso); color: #fff; }
+  .azioni button:disabled { opacity: .6; cursor: wait; }
+
+  .regalo.preso { opacity: .55; }
+  .regalo.preso h2, .regalo.preso .prezzo { text-decoration: line-through; }
+  .regalo.preso img { filter: grayscale(1); }
+  .etichetta-preso {
+    flex: 1;
+    text-align: center;
+    padding: 12px 10px;
+    border-radius: 10px;
+    background: #ece5da;
+    color: var(--tenue);
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .archivio { margin-top: 26px; }
+  .archivio summary {
+    cursor: pointer;
+    color: var(--tenue);
+    font-weight: 600;
+    font-size: 15px;
+    padding: 12px 4px;
+    list-style: none;
+  }
+  .archivio summary::-webkit-details-marker { display: none; }
+  .archivio summary::before { content: "▸ "; }
+  .archivio[open] summary::before { content: "▾ "; }
+  .archivio .lista { margin-top: 8px; }
+  .data-preso { font-size: 13px; color: var(--tenue); margin-top: 6px; }
+
+  .stato { text-align: center; color: var(--tenue); padding: 40px 0; }
+  footer { text-align: center; color: var(--tenue); font-size: 13px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="contenitore">
+  <header>
+    <div class="stella">✦</div>
+    <h1>Regali senza eguali</h1>
+    <p>Idee regalo per ogni festa. Così ti eviti i mal di testa.</p>
+  </header>
+
+  <nav class="schede" role="tablist" id="schede"></nav>
+  <main class="lista" id="lista"><p class="stato">Carico i regali…</p></main>
+
+  <footer>Hai scelto un regalo? Clicca il bottone "Lo prendo io!".</footer>
+</div>
+
+<script>
+  // Incolla qui l'indirizzo dello script di Google (finisce con /exec).
+  // Se resta vuoto, la pagina mostra dati di prova.
+  const INDIRIZZO_SCRIPT = "";
+
+  const DATI_DI_PROVA = [
+    { id: 2, persona: "Francesco", nome: "Cuffie con cancellazione del rumore", descrizione: "Nere, va bene qualsiasi marca seria.", prezzo: 250, link: "https://www.google.com/search?q=cuffie+cancellazione+rumore", foto: "", presoIl: null },
+    { id: 3, persona: "Francesco", nome: "Un libro di Calvino", descrizione: "Le città invisibili, edizione Oscar.", prezzo: 14, link: "https://example.com", foto: "", presoIl: new Date().toISOString() },
+    { id: 6, persona: "Francesco", nome: "Moka da sei tazze", descrizione: "", prezzo: 35, link: "https://example.com", foto: "", presoIl: "2026-06-10T10:00:00Z" },
+    { id: 4, persona: "Lisa", nome: "Macchina per la pasta", descrizione: "Quella a manovella, non elettrica.", prezzo: 80, link: "https://example.com", foto: "", presoIl: null },
+    { id: 5, persona: "Lisa", nome: "Candela profumata", descrizione: "Profumo di legno o fico.", prezzo: 25, link: "https://example.com", foto: "", presoIl: null }
+  ];
+
+  const GIORNI_ARCHIVIO = 30;
+  const giorno = 24 * 60 * 60 * 1000;
+  const dataBreve = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  const inArchivio = r => r.presoIl && (Date.now() - new Date(r.presoIl)) > GIORNI_ARCHIVIO * giorno;
+  const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  let regali = [];
+  let personaAttiva = null;
+
+  async function carica() {
+    if (!INDIRIZZO_SCRIPT) { regali = DATI_DI_PROVA; return; }
+    const risposta = await fetch(INDIRIZZO_SCRIPT);
+    regali = await risposta.json();
+  }
+
+  function disegnaSchede() {
+    const persone = [...new Set(regali.map(r => r.persona))];
+    if (!personaAttiva) personaAttiva = persone[0];
+    const nav = document.getElementById("schede");
+    nav.innerHTML = "";
+    persone.forEach(p => {
+      const b = document.createElement("button");
+      b.textContent = p;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-selected", p === personaAttiva);
+      b.onclick = () => { personaAttiva = p; disegnaSchede(); disegnaLista(); };
+      nav.appendChild(b);
+    });
+  }
+
+  function disegnaLista() {
+    const lista = document.getElementById("lista");
+    const diPersona = regali.filter(r => r.persona === personaAttiva);
+    const attivi = diPersona
+      .filter(r => !inArchivio(r))
+      .sort((a, b) => (Number(b.prezzo) || 0) - (Number(a.prezzo) || 0));
+    const passati = diPersona
+      .filter(inArchivio)
+      .sort((a, b) => new Date(b.presoIl) - new Date(a.presoIl));
+
+    lista.innerHTML = "";
+    if (!attivi.length) lista.innerHTML = '<p class="stato">Nessun regalo in lista per ora.</p>';
+    attivi.forEach(r => lista.appendChild(scheda(r)));
+
+    if (passati.length) {
+      const d = document.createElement("details");
+      d.className = "archivio";
+      d.innerHTML = `<summary>Regali presi in passato (${passati.length})</summary><div class="lista"></div>`;
+      passati.forEach(r => d.querySelector(".lista").appendChild(scheda(r)));
+      lista.appendChild(d);
+    }
+  }
+
+  function scheda(r) {
+    const el = document.createElement("article");
+    el.className = "regalo" + (r.presoIl ? " preso" : "");
+
+    if (r.foto) {
+      const img = document.createElement("img");
+      img.src = r.foto; img.alt = r.nome; img.loading = "lazy";
+      img.onerror = () => img.remove();
+      el.appendChild(img);
+    }
+
+    const corpo = document.createElement("div");
+    corpo.className = "corpo";
+    corpo.innerHTML = `
+      <div class="testa">
+        <h2></h2>
+        ${r.prezzo ? `<span class="prezzo">${euro.format(r.prezzo)}</span>` : ""}
+      </div>
+      ${r.descrizione ? '<p class="descrizione"></p>' : ""}
+      <div class="azioni"></div>`;
+    corpo.querySelector("h2").textContent = r.nome;
+    if (r.descrizione) corpo.querySelector(".descrizione").textContent = r.descrizione;
+
+    const azioni = corpo.querySelector(".azioni");
+    if (inArchivio(r)) {
+      const p = document.createElement("p");
+      p.className = "data-preso";
+      p.textContent = "Preso il " + dataBreve.format(new Date(r.presoIl));
+      corpo.appendChild(p);
+      azioni.remove();
+    } else {
+      if (r.link) {
+        const a = document.createElement("a");
+        a.href = r.link; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = /google\.[a-z.]+\/search/.test(r.link) ? "Cercalo online" : "Dove trovarlo";
+        azioni.appendChild(a);
+      }
+      if (r.presoIl) {
+        const e = document.createElement("span");
+        e.className = "etichetta-preso"; e.textContent = "Già preso";
+        azioni.appendChild(e);
+      } else {
+        const b = document.createElement("button");
+        b.textContent = "Lo prendo io";
+        b.onclick = () => segnaPreso(r, b);
+        azioni.appendChild(b);
+      }
+    }
+
+    el.appendChild(corpo);
+    return el;
+  }
+
+  async function segnaPreso(r, bottone) {
+    if (!confirm(`Confermi di aver preso "${r.nome}"?`)) return;
+    bottone.disabled = true; bottone.textContent = "Salvo…";
+    try {
+      if (INDIRIZZO_SCRIPT) {
+        const risposta = await fetch(INDIRIZZO_SCRIPT, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ id: r.id, nome: r.nome })
+        });
+        const esito = await risposta.json();
+        if (!esito.ok) throw new Error(esito.errore || "errore");
+      }
+      r.presoIl = new Date().toISOString();
+      disegnaLista();
+    } catch (e) {
+      alert("Non sono riuscito a salvare. Ricarica la pagina e riprova.");
+      bottone.disabled = false; bottone.textContent = "L'ho preso io";
+    }
+  }
+
+  carica()
+    .then(() => { disegnaSchede(); disegnaLista(); })
+    .catch(() => {
+      document.getElementById("lista").innerHTML = '<p class="stato">Non riesco a caricare i regali. Riprova tra poco.</p>';
+    });
+</script>
+</body>
+</html>
